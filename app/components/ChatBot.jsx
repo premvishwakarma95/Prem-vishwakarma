@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Bot, MessageCircle, Send, X } from 'lucide-react';
 
 const GREETING = {
@@ -53,6 +53,7 @@ export default function ChatBot() {
   const [isLoading, setIsLoading] = useState(false);
   const listRef = useRef(null);
   const inputRef = useRef(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
@@ -202,14 +203,29 @@ export default function ChatBot() {
         )}
       </AnimatePresence>
 
-      {/* Floating toggle button */}
-      <button
-        onClick={() => setIsOpen((o) => !o)}
-        className="fixed z-50 bottom-6 right-4 sm:right-6 flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-[#1fa2ff] to-[#7C58B9] shadow-lg shadow-[#7C58B9]/40 hover:scale-110 transition-transform"
-        aria-label={isOpen ? 'Close chat' : 'Chat with Prem’s assistant'}
+      {/* Floating toggle button: bobs up and down while closed to draw attention */}
+      <motion.div
+        className="fixed z-50 bottom-6 right-4 sm:right-6"
+        animate={isOpen || reduceMotion ? { y: 0 } : { y: [0, -12, 0] }}
+        transition={
+          isOpen || reduceMotion
+            ? { duration: 0.2 }
+            : { duration: 1.6, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.4 }
+        }
       >
-        {isOpen ? <X size={26} /> : <MessageCircle size={26} />}
-      </button>
+        {!isOpen && !reduceMotion && (
+          <span className="absolute inset-0 rounded-full bg-[#7C58B9] opacity-60 animate-ping" aria-hidden="true" />
+        )}
+        <motion.button
+          onClick={() => setIsOpen((o) => !o)}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          className="relative flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-[#1fa2ff] to-[#7C58B9] shadow-lg shadow-[#7C58B9]/40"
+          aria-label={isOpen ? 'Close chat' : 'Chat with Prem’s assistant'}
+        >
+          {isOpen ? <X size={26} /> : <MessageCircle size={26} />}
+        </motion.button>
+      </motion.div>
     </>
   );
 }
